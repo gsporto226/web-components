@@ -21,26 +21,26 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
   const hidden = items.length > 3 ? items.slice(1, -2) : [];
   const shown: (Crumb | "more")[] = hidden.length ? [items[0], "more", ...items.slice(-2)] : items;
   return (
-    <nav aria-label="Breadcrumb" className="crumbs">
+    <nav aria-label="Breadcrumb" className="wc-nav-crumbs">
       <ol>
         {shown.map((c, i) => {
           if (c === "more") return <li key={i}>
             <RouterProvider navigate={(to) => navigate(to)} useHref={useHref}>
               <MenuTrigger>
-                <Button className="crumbs-more" aria-label={`${hidden.length} more`}>...</Button>
-                <Popover placement="bottom start" className="crumbs-pop">
+                <Button className="wc-nav-crumbs-more" aria-label={`${hidden.length} more`}>...</Button>
+                <Popover placement="bottom start" className="wc-nav-crumbs-menu">
                   <Menu aria-label="Hidden breadcrumbs">
-                    {hidden.map((h, j) => <MenuItem key={j} id={j} href={h.to} isDisabled={!h.to} textValue={h.label ?? ""} className={h.mono ? "mono" : undefined}>{h.label}</MenuItem>)}
+                    {hidden.map((h, j) => <MenuItem key={j} id={j} href={h.to} isDisabled={!h.to} textValue={h.label ?? ""} data-kind={h.mono ? "item" : undefined}>{h.label}</MenuItem>)}
                   </Menu>
                 </Popover>
               </MenuTrigger>
             </RouterProvider>
           </li>;
           const leaf = i === shown.length - 1;
-          const cls = c.mono ? "mono" : undefined;
+          const kind = c.mono ? "item" : undefined;
           return <li key={i}>{leaf || !c.to
-            ? <span className={cls} aria-current={leaf ? "page" : undefined}>{c.label}</span>
-            : <Link className={cls} to={c.to}>{c.label}</Link>}</li>;
+            ? <span data-kind={kind} aria-current={leaf ? "page" : undefined}>{c.label}</span>
+            : <Link data-kind={kind} to={c.to}>{c.label}</Link>}</li>;
         })}
       </ol>
     </nav>

@@ -22,18 +22,18 @@ const subPages = (n: PageNode) => (n.children ?? []).filter((c) => !isHidden(c))
 // DrawerRow: one 48px row; `to` navigates, `onDrill` slides into its level (a separate chevron when both).
 export function DrawerRow({ icon, label, to, onDrill, mono, end, dot, count, accent }: { icon: string; label: string; to?: string; onDrill?: () => void; mono?: boolean; end?: ReactNode; dot?: Status; count?: number; accent?: boolean }) {
   const { Icon } = useNav();
-  const body = <><Icon name={icon} size={20} /><span className={"md-label" + (mono ? " mono" : "")}>{label}</span>
-    {dot && <i className="tree-dot" data-dot={dot.dot} role="img" aria-label={dot.label} />}
-    {count !== undefined && <span className="md-count">{count}</span>}{end}</>;
-  return <li className={"md-row" + (accent ? " accent" : "")}>
-    {to ? <Link to={to} className="md-main">{body}</Link> : <button type="button" className="md-main" onClick={onDrill}>{body}{onDrill && <Icon name="chevron-right" size={18} />}</button>}
-    {to && onDrill && <button type="button" className="md-drill" aria-label={`${label}: sections`} onClick={onDrill}><Icon name="chevron-right" size={18} /></button>}
+  const body = <><Icon name={icon} size={20} /><span className="wc-nav-drawer-label">{label}</span>
+    {dot && <i className="wc-nav-status" data-status={dot.dot} role="img" aria-label={dot.label} />}
+    {count !== undefined && <span className="wc-nav-drawer-count">{count}</span>}{end}</>;
+  return <li className="wc-nav-drawer-row" data-accent={accent || undefined} data-kind={mono ? "item" : undefined}>
+    {to ? <Link to={to} className="wc-nav-drawer-main">{body}</Link> : <button type="button" className="wc-nav-drawer-main" onClick={onDrill}>{body}{onDrill && <Icon name="chevron-right" size={18} />}</button>}
+    {to && onDrill && <button type="button" className="wc-nav-drawer-drill" aria-label={`${label}: sections`} onClick={onDrill}><Icon name="chevron-right" size={18} /></button>}
   </li>;
 }
 
 function Empty({ icon = "inbox", children }: { icon?: string; children: ReactNode }) {
   const { Icon } = useNav();
-  return <li><div className="empty-state"><Icon name={icon} /><p>{children}</p></div></li>;
+  return <li className="wc-nav-drawer-empty"><div><Icon name={icon} /><p>{children}</p></div></li>;
 }
 
 // NodeRow: one node at the current level.
@@ -88,7 +88,7 @@ function Search({ q }: { q: string }) {
     const to = l.item.path && nav.href(l.item.path, { ...params, [l.item.param]: value });
     return to && has(label) ? [{ key: l.id + "/" + value, icon: l.item.icon, label, to }] : [];
   }));
-  return <ul className="md-list">
+  return <ul className="wc-nav-drawer-list">
     {pages.map((p) => <DrawerRow key={p.to} icon={p.icon} label={p.label} to={p.to} />)}
     {items.map((x) => <DrawerRow key={x.key} icon={x.icon} label={x.label} mono to={x.to} />)}
     {!pages.length && !items.length && <Empty icon="search">No match for “{q}”.</Empty>}
@@ -106,30 +106,30 @@ export function MobileDrawer({ head, foot, body, onCreate, searchPlaceholder = "
   const level = levels[levels.length - 1];
   const push = (l: Level) => setLevels([...levels, l]);
   return (
-    <div className="md">
-      {head && <header className="md-head">{head}</header>}
-      {body ? <div className="md-body">{body}</div> : <div className="md-body">
-        <form role="search" className="list-search md-search" data-size="md" data-prefix="" onSubmit={(e) => e.preventDefault()}>
-          <span className="search-slash" aria-hidden="true"><Icon name="search" /></span>
+    <div className="wc-nav-drawer">
+      {head && <header className="wc-nav-drawer-head">{head}</header>}
+      {body ? <div className="wc-nav-drawer-body">{body}</div> : <div className="wc-nav-drawer-body">
+        <form role="search" className="wc-nav-drawer-search" onSubmit={(e) => e.preventDefault()}>
+          <Icon name="search" />
           <input type="search" aria-label="Search navigation" placeholder={searchPlaceholder} value={q} onChange={(e) => setQ(e.target.value)} />
         </form>
         {q.trim() ? <Search q={q.trim()} /> : <>
-          {!level && crumbs.length > 1 && <section className="md-here" aria-label="Current location">
+          {!level && crumbs.length > 1 && <section className="wc-nav-drawer-here" aria-label="Current location">
             <small>You are in</small>
-            <div className="md-trail">{crumbs.map((c, i) => <span key={i}>{i > 0 && <Icon name="chevron-right" size={14} />}{c.to ? <Link to={c.to} className={c.mono ? "mono" : undefined}>{c.label}</Link> : <span className={c.mono ? "mono" : undefined}>{c.label}</span>}</span>)}</div>
+            <div className="wc-nav-drawer-trail">{crumbs.map((c, i) => <span key={i} data-kind={c.mono ? "item" : undefined}>{i > 0 && <Icon name="chevron-right" size={14} />}{c.to ? <Link to={c.to}>{c.label}</Link> : <span>{c.label}</span>}</span>)}</div>
           </section>}
-          {level && <button type="button" className="md-back" onClick={() => setLevels(levels.slice(0, -1))}>
+          {level && <button type="button" className="wc-nav-drawer-back" onClick={() => setLevels(levels.slice(0, -1))}>
             <Icon name="chevron-left" size={20} /><span>{levels.length > 1 ? levels[levels.length - 2].title : "Menu"}</span><strong>{level.title}</strong></button>}
-          {level ? <ul className="md-list" key={levels.length}>
+          {level ? <ul className="wc-nav-drawer-list" key={levels.length}>
             {level.list && <ListItems level={level} push={push} onCreate={onCreate} />}
             {level.nodes.map((n) => <NodeRow key={n.id} node={n} params={level.params} entity={level.entity} push={push} />)}
-          </ul> : nav.nodes.map((g) => g.kind === "group" && <section key={g.id} className="md-group">
+          </ul> : nav.nodes.map((g) => g.kind === "group" && <section key={g.id} className="wc-nav-drawer-group">
             <h3>{g.label}</h3>
-            <ul className="md-list">{g.children.map((n) => <NodeRow key={n.id} node={n} params={params} push={push} />)}</ul>
+            <ul className="wc-nav-drawer-list">{g.children.map((n) => <NodeRow key={n.id} node={n} params={params} push={push} />)}</ul>
           </section>)}
         </>}
       </div>}
-      {foot && <footer className="md-foot">{foot}</footer>}
+      {foot && <footer className="wc-nav-drawer-foot">{foot}</footer>}
     </div>
   );
 }

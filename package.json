@@ -1,15 +1,14 @@
 {
   "name": "@gsporto226/web-components",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Map-driven navigation for React: sidebar tree, mobile drill-down drawer, breadcrumbs and section chips from one typed map.",
+  "description": "Behavior and structural layout for React components; the app styles them. First family: map-driven navigation.",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./nav.css": "./dist/nav/nav.css",
-    "./tokens.css": "./dist/nav/tokens.css"
+    "./nav/layout.css": "./dist/nav/layout.css"
   },
   "files": [
     "dist"
@@ -18,7 +17,7 @@
     "*.css"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node -e \"for (const f of ['nav.css','tokens.css']) require('fs').copyFileSync('src/nav/'+f,'dist/nav/'+f)\"",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && node -e \"require('fs').copyFileSync('src/nav/layout.css','dist/nav/layout.css')\"",
     "prepare": "npm run build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

@@ -6,13 +6,15 @@
 // Keyboard: Up/Down move, Home/End jump, Right expands or enters, Left collapses or goes to the parent, Enter
 // activates. ARIA tree: role tree/treeitem/group, aria-level, aria-expanded, and
 // a roving tabindex (one row tabbable). Items with a state worth a look carry a dot (node `status`).
-// Open branch rows stick to the top while their children scroll (VS Code sticky scroll, CSS).
+// Open branch rows stick to the top while their children scroll (VS Code sticky scroll, layout.css).
+// Styling contract (README): .wc-nav-* classes; state in aria-current, aria-expanded and data-* (open, depth, kind,
+// match, in-match, status). The package draws no look: the app styles these.
 // Open state: the user's toggle (persisted in localStorage under the adapter's storageKey), else open while the URL is inside
 // the branch (on the active trail); groups default open.
 // Search (SearchField above the tree, id "tree-search"; the app may focus it from a shortcut): while a
 // query is set every branch outside a match reads as open, so every rendered label is searchable: groups, pages,
 // anchors and the items of loaded lists (a lazy list only if that row was already open; it is not fetched for
-// search). Matching is fuzzy (the query's characters in order, any case). Rows mark data-match and highlight the matched characters; CSS (.tree[data-q]) hides
+// search). Matching is fuzzy (the query's characters in order, any case). Rows mark data-match and highlight the matched characters; layout.css (.wc-nav-tree[data-searching]) hides
 // branches with no match below them, so a match shows with its ancestor path. A match and everything under it
 // (data-in-match) keep their stored open state (unless a match renders below them: then they open) and stay shown, so a match's children are navigable (VS Code's
 // explorer filter). The stored open state is untouched by the query, so clearing restores it. Down/Enter go from the input into the results.
@@ -72,17 +74,17 @@ function Branch({ open, under, below, onToggle, label, children, link, counted, 
   const depth = useContext(Depth) + 1;
   const { Icon } = useNav();
   return (
-    <div className="tree-branch" data-in-match={useContext(Tree).q && under ? "" : undefined}>
-      <div className="tree-row" data-open={open}
+    <div className="wc-nav-branch" data-in-match={useContext(Tree).q && under ? "" : undefined}>
+      <div className="wc-nav-row" data-open={open}
         onClick={(e) => { const a = (e.target as Element).closest("a"); if (a && (!open || a.getAttribute("aria-current") === "page")) onToggle(); }}>
         {link}
-        {counted && count !== undefined && <span className="tree-count" aria-hidden="true">{count}</span>}
-        <button type="button" className="tree-toggle" hidden={counted} tabIndex={-1} aria-label={label} aria-expanded={open} onClick={onToggle}>
+        {counted && count !== undefined && <span className="wc-nav-count" aria-hidden="true">{count}</span>}
+        <button type="button" className="wc-nav-toggle" hidden={counted} tabIndex={-1} aria-label={label} aria-expanded={open} onClick={onToggle}>
           {!counted && <Icon name={open ? "chevron-down" : "chevron-right"} size={14} />}
         </button>
         {add}
       </div>
-      {(open || !!useContext(Tree).q) && <div className="tree-children" role="group" aria-label={label} hidden={!open} style={{ "--depth": depth } as CSSProperties}>
+      {(open || !!useContext(Tree).q) && <div className="wc-nav-children" role="group" aria-label={label} hidden={!open} data-depth={depth} style={{ "--depth": depth } as CSSProperties}>
         <Depth.Provider value={depth}><InMatch.Provider value={under}><Below.Provider value={below}>{children}</Below.Provider></InMatch.Provider></Depth.Provider></div>}
     </div>
   );
@@ -95,14 +97,13 @@ function RowLink({ node, k, to, label, mono, badge, expanded, dot, at }: { node:
   const { Icon } = useNav();
   const m = hit(q, label);
   const depth = useContext(Depth);
-  const cls = depth ? (mono ? "tree-leaf mono" : "tree-leaf") : undefined;
   const icon = <Icon name={(expanded && node.iconOpen) || node.icon} size={!depth ? 16 : depth < 3 ? 15 : 14} />;
-  const aria = { role: "treeitem", "aria-level": depth + 2, "aria-expanded": expanded, "data-row": "", "data-match": m, title: label };
-  const mark = dot && <i className="tree-dot" data-dot={dot.dot} role="img" aria-label={dot.label} title={dot.label} />;
-  if (node.toggleOnly || !to) return <a {...aria} tabIndex={0} className={cls} onClick={(e) => { e.stopPropagation(); toggle(k); }}>{icon}<Hi text={label} />{mark}</a>;
+  const aria = { role: "treeitem", "aria-level": depth + 2, "aria-expanded": expanded, "data-row": "", "data-match": m, "data-depth": depth, "data-kind": node.kind === "list" ? "list" : mono ? "item" : "page", className: "wc-nav-link", title: label };
+  const mark = dot && <i className="wc-nav-status" data-status={dot.dot} role="img" aria-label={dot.label} title={dot.label} />;
+  if (node.toggleOnly || !to) return <a {...aria} tabIndex={0} onClick={(e) => { e.stopPropagation(); toggle(k); }}>{icon}<Hi text={label} />{mark}</a>;
   // at: the parent opens this tab (index) or a tab marks itself (the parent): the sidebar marks the tab, never the parent.
-  if (at !== undefined) return <Link to={to} className={at ? (cls ? cls + " active" : "active") : cls} aria-current={at ? "page" : undefined} {...aria}>{icon}<Hi text={label} />{badge && <>{" "}{badge}</>}{mark}</Link>;
-  return <NavLink to={to} end={node.end} className={cls} {...aria}>{icon}<Hi text={label} />{badge && <>{" "}{badge}</>}{mark}</NavLink>;
+  if (at !== undefined) return <Link to={to} aria-current={at ? "page" : undefined} {...aria}>{icon}<Hi text={label} />{badge && <>{" "}{badge}</>}{mark}</Link>;
+  return <NavLink to={to} end={node.end} {...aria}>{icon}<Hi text={label} />{badge && <>{" "}{badge}</>}{mark}</NavLink>;
 }
 
 function Rows({ nodes, parent, params, entity }: { nodes: Node[]; parent: string; params: Params; entity?: Entity }) {
@@ -114,8 +115,8 @@ function Row({ node, parent, params, entity }: { node: Node; parent: string; par
   const { Icon } = useNav();
   const k = keyOf(parent, node, params);
   const { open, under, below } = useOpen(k, node.kind === "group" ? node.label : "");
-  if (node.kind === "group") return <div className="tree-group" data-in-match={t.q && under ? "" : undefined}>
-    <button type="button" className="nav-group" role="treeitem" aria-level={1} data-row="" data-match={hit(t.q, node.label)} data-open={open} aria-expanded={open} onClick={() => t.toggle(k)}>
+  if (node.kind === "group") return <div className="wc-nav-group" data-in-match={t.q && under ? "" : undefined}>
+    <button type="button" className="wc-nav-group-header" role="treeitem" aria-level={1} data-row="" data-match={hit(t.q, node.label)} data-open={open} aria-expanded={open} onClick={() => t.toggle(k)}>
       <Hi text={node.label} /><Icon name={open ? "chevron-down" : "chevron-right"} size={14} />
     </button>
     {(open || !!t.q) && (() => { const rows = <InMatch.Provider value={under}><Below.Provider value={below}><Rows nodes={node.children} parent={k} params={params} entity={entity} /></Below.Provider></InMatch.Provider>; return open ? rows : <div hidden>{rows}</div>; })()}
@@ -144,7 +145,7 @@ function PageRow({ node, k, params, entity }: { node: PageNode; k: string; param
     <Rows nodes={kids} parent={k} params={params} entity={entity} />
     {anchors.map((a, i) => {
       const on = pathname === to && (hash ? hash === "#" + a.id : i === 0);
-      return <Link key={a.id} to={`${to}#${a.id}`} className={on ? "tree-leaf active" : "tree-leaf"} aria-current={on ? "location" : undefined} title={a.label} role="treeitem" aria-level={depth + 3} data-row="" data-match={hit(t.q, a.label)}>
+      return <Link key={a.id} to={`${to}#${a.id}`} className="wc-nav-link" data-kind="anchor" data-depth={depth + 1} aria-current={on ? "location" : undefined} title={a.label} role="treeitem" aria-level={depth + 3} data-row="" data-match={hit(t.q, a.label)}>
         <Icon name={a.icon} size={14} /><Hi text={a.label} /></Link>;
     })}
   </Branch>;
@@ -153,7 +154,7 @@ function PageRow({ node, k, params, entity }: { node: PageNode; k: string; param
 // Badge: a page's count (runs awaiting approval, actions to confirm), shown when there are some.
 function Badge({ badge, params }: { badge: NodeBadge; params: Params }) {
   const n = useNav().useBadge?.(badge.source, params);
-  return !!n && <span className="nav-badge" title={badge.title}>{n}</span>;
+  return !!n && <span className="wc-nav-badge" title={badge.title}>{n}</span>;
 }
 
 // ListRow: a row whose children are its loaded entities (each rendered as the list's item node), then its static children.
@@ -167,7 +168,7 @@ function ListRow({ node, k, params, entity }: { node: ListNode; k: string; param
   const { item, create } = node;
   const valueOf = (e: Entity) => item.value?.(e) ?? e.id;
   const created = (id: string) => { setCreating(false); const to = item.path && nav.href(item.path, { ...params, [item.param]: id }); if (to) navigate(to); };
-  const add = create && renderCreate && t.can(create.perm) && <button type="button" className="icon-btn tree-add" aria-label={create.label} title={create.label} onClick={() => setCreating(true)}><Icon name="plus" /></button>;
+  const add = create && renderCreate && t.can(create.perm) && <button type="button" className="wc-nav-add" aria-label={create.label} title={create.label} onClick={() => setCreating(true)}><Icon name="plus" /></button>;
   return <>
     <Branch label={node.label as string} counted={node.count} count={rows?.length} open={open} under={under} below={below} onToggle={() => t.toggle(k)} add={add}
       link={<RowLink node={node} k={k} to={node.path && nav.href(node.path, params)} label={node.label as string} mono={false} expanded={open} />}>
@@ -180,13 +181,13 @@ function ListRow({ node, k, params, entity }: { node: ListNode; k: string; param
 
 // Keyboard navigation over the visible rows (links and group headers carry data-row).
 function onTreeKey(e: KeyboardEvent<HTMLDivElement>) {
-  const searching = e.currentTarget.hasAttribute("data-q"); // search hides rows (CSS); only then measure
+  const searching = e.currentTarget.hasAttribute("data-searching"); // search hides rows (CSS); only then measure
   const rows = [...e.currentTarget.querySelectorAll<HTMLElement>("[data-row]")].filter((r) => !searching || r.getClientRects().length);
   const el = document.activeElement as HTMLElement, i = rows.indexOf(el);
   if (i < 0) return;
-  const holder = el.matches("button") ? el : el.closest<HTMLElement>(".tree-row");
+  const holder = el.matches("button") ? el : el.closest<HTMLElement>(".wc-nav-row");
   const open = holder?.dataset.open; // "true" | "false" | undefined (leaf)
-  const toggle = () => (el.matches("button") ? el : holder!.querySelector<HTMLElement>(".tree-toggle"))!.click();
+  const toggle = () => (el.matches("button") ? el : holder!.querySelector<HTMLElement>(".wc-nav-toggle"))!.click();
   const go = (r?: HTMLElement) => r?.focus();
   switch (e.key) {
     case "ArrowDown": go(rows[i + 1]); break;
@@ -197,8 +198,8 @@ function onTreeKey(e: KeyboardEvent<HTMLDivElement>) {
     case "Enter": if (el.matches("a:not([href])")) el.click(); else return; break;
     case "ArrowLeft":
       if (open === "true") toggle();
-      else go(el.closest(".tree-children")?.previousElementSibling?.querySelector<HTMLElement>("[data-row]")
-        ?? rows.slice(0, i).reverse().find((r) => r.matches(".nav-group")));
+      else go(el.closest(".wc-nav-children")?.previousElementSibling?.querySelector<HTMLElement>("[data-row]")
+        ?? rows.slice(0, i).reverse().find((r) => r.matches(".wc-nav-group-header")));
       break;
     default: return;
   }
@@ -229,7 +230,7 @@ export function NavTree({ searchId = "tree-search", placeholder = "Search ( / )"
   };
   return (
     <Tree.Provider value={{ q: q.trim(), can, stored, toggle }}>
-      <div className="tree-search-box"><SearchField aria-label="Search navigation" className="list-search tree-search" value={q} onChange={setQ}
+      <div className="wc-nav-search-box"><SearchField aria-label="Search navigation" className="wc-nav-search" value={q} onChange={setQ}
         onKeyDown={(e) => {
           const first = tree.current?.querySelector<HTMLElement>(q.trim() ? "[data-match]" : "[data-row]");
           if (e.key === "ArrowDown") { e.preventDefault(); first?.focus(); }
@@ -237,7 +238,7 @@ export function NavTree({ searchId = "tree-search", placeholder = "Search ( / )"
         }}>
         <Icon name="search" size={15} /><Input id={searchId} placeholder={placeholder} />
       </SearchField></div>
-      <div className="tree" role="tree" aria-label="Navigation" ref={tree} data-q={q.trim() ? "" : undefined} data-search={searchId}
+      <div className="wc-nav-tree" role="tree" aria-label="Navigation" ref={tree} data-searching={q.trim() ? "" : undefined} data-search={searchId}
         onFocus={(e) => { if ((e.target as Element).matches("[data-row]")) rove(e.target); }}
         onKeyDown={(e) => {
           if (e.key === "Escape" && q) { setQ(""); document.getElementById(searchId)?.focus(); }

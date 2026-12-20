@@ -51,7 +51,7 @@ export function useBackCrumbs(active: Active) {
 }
 
 // IosBar: the phone's breadcrumbs, after iOS navigation bars: "‹ parent" and the title. Without a parent
-// data-noback puts the title at the start. #ios-bar-end is a slot a page may portal a control into.
+// data-noback puts the title at the start. #wc-nav-bar-end is a slot a page may portal a control into.
 // A long press (or right click) on the back button lists the whole trail; a swipe from the left edge goes back.
 export function IosBar({ crumbs }: { crumbs: Crumb[] }) {
   const { Icon } = useNav();
@@ -72,20 +72,20 @@ export function IosBar({ crumbs }: { crumbs: Crumb[] }) {
     addEventListener("touchstart", start, { passive: true }); addEventListener("touchend", end);
     return () => { removeEventListener("touchstart", start); removeEventListener("touchend", end); };
   }, [parent?.to, navigate]);
-  return <div className="ios-bar" data-small="" data-noback={parent ? undefined : ""}>
-      {parent && <Link to={parent.to!} data-vt="back" className="ios-back" aria-label={`Back to ${parent.label ?? ""}`}
+  return <div className="wc-nav-bar" data-noback={parent ? undefined : ""}>
+      {parent && <Link to={parent.to!} data-vt="back" className="wc-nav-bar-back" aria-label={`Back to ${parent.label ?? ""}`}
         onPointerDown={() => { pressed.current = false; press.current = window.setTimeout(() => { pressed.current = true; setTrail(true); }, 450); }}
         onPointerUp={() => clearTimeout(press.current)} onPointerLeave={() => clearTimeout(press.current)}
         onContextMenu={(e) => { e.preventDefault(); setTrail(true); }}
         onClick={(e) => { if (pressed.current) e.preventDefault(); }}>
-        <Icon name="chevron-left" size={16} /><span className={parent.mono ? "mono" : undefined}>{parent.label}</span></Link>}
-      <h1 className={"ios-mini" + (leaf?.mono ? " mono" : "")} aria-current="page">{leaf?.label}</h1>
-      <div id="ios-bar-end" className="ios-end" />
+        <Icon name="chevron-left" size={16} /><span data-kind={parent.mono ? "item" : undefined}>{parent.label}</span></Link>}
+      <h1 className="wc-nav-bar-title" data-kind={leaf?.mono ? "item" : undefined} aria-current="page">{leaf?.label}</h1>
+      <div id="wc-nav-bar-end" className="wc-nav-bar-end" />
       {trail && <>
-        <div className="ios-scrim" onClick={() => setTrail(false)} />
-        <nav className="ios-trail" aria-label="Breadcrumb"><ol>
+        <div className="wc-nav-bar-scrim" onClick={() => setTrail(false)} />
+        <nav className="wc-nav-bar-trail" aria-label="Breadcrumb"><ol>
           {crumbs.slice(0, -1).reverse().map((c, i) => <li key={i}>{c.to
-            ? <Link to={c.to} className={c.mono ? "mono" : undefined} onClick={() => setTrail(false)}>{c.label}</Link>
+            ? <Link to={c.to} data-kind={c.mono ? "item" : undefined} onClick={() => setTrail(false)}>{c.label}</Link>
             : <span>{c.label}</span>}</li>)}
         </ol></nav>
       </>}
@@ -110,7 +110,7 @@ export function useSections(active: Active) {
 export function SectionChips({ active }: { active: Active }) {
   const { Icon } = useNav(), s = useSections(active);
   if (!s) return null;
-  return <nav aria-label={s.label} className="subnav chips">
+  return <nav aria-label={s.label} className="wc-nav-chips">
     {s.pages.map((x, i) => i === s.current
       ? <span key={x.id} aria-current="page" ref={(a) => a?.scrollIntoView?.({ block: "nearest", inline: "nearest" })}><Icon name={x.icon} size={16} />{x.label}</span>
       : <Link key={x.id} to={x.to}><Icon name={x.icon} size={16} />{x.label}</Link>)}
@@ -121,7 +121,7 @@ export function SectionChips({ active }: { active: Active }) {
 export function SectionTabs({ active }: { active: Active }) {
   const { Icon } = useNav(), s = useSections(active);
   if (!s) return null;
-  return <nav aria-label={s.label} className="ios-tabs"><div className="tabs">
+  return <nav aria-label={s.label} className="wc-nav-tabs"><div className="wc-nav-tabs-strip">
     {s.pages.map((x, i) => i === s.current
       ? <span key={x.id} aria-current="page" ref={(a) => a?.scrollIntoView?.({ block: "nearest", inline: "center" })}><Icon name={x.icon} size={16} />{x.label}</span>
       : <Link key={x.id} to={x.to} replace data-replace="" data-vt={i < s.current ? "back" : "fwd"}><Icon name={x.icon} size={16} />{x.label}</Link>)}

@@ -1,0 +1,76 @@
+/* layout.css: the nav family's structural layout only (AGENTS.md "The contract"). No color, font, radius or shadow:
+   the app styles the .wc-nav-* classes and their state attributes (README "Styling contract").
+   Measures are variables with neutral defaults; set them on the container or :root. */
+.wc-nav-tree, .wc-nav-drawer {
+  --wc-nav-row-h: 32px;          /* a tree row */
+  --wc-nav-indent: 12px;         /* per depth level */
+  --wc-nav-pad: 8px;             /* before the first level's icon */
+  --wc-nav-gap: 8px;             /* icon to label, label to suffix */
+  --wc-nav-status-size: 8px;     /* the status dot */
+  --wc-nav-drawer-row-h: 48px;   /* a drawer row: the touch minimum with room */
+}
+
+/* Tree */
+.wc-nav-tree { display: flex; flex-direction: column; }
+.wc-nav-search-box { flex: none; }
+.wc-nav-search { display: flex; align-items: center; gap: var(--wc-nav-gap); }
+.wc-nav-search input { flex: 1; min-width: 0; }
+.wc-nav-group, .wc-nav-children { display: flex; flex-direction: column; }
+.wc-nav-group-header { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.wc-nav-row { position: relative; display: flex; align-items: center; }
+.wc-nav-link { display: flex; align-items: center; gap: var(--wc-nav-gap); min-width: 0; height: var(--wc-nav-row-h);
+  padding-left: calc(var(--depth, 0) * var(--wc-nav-indent) + var(--wc-nav-pad)); white-space: nowrap; }
+.wc-nav-row > .wc-nav-link { flex: 1; }
+.wc-nav-link > span { overflow: hidden; text-overflow: ellipsis; }
+.wc-nav-toggle, .wc-nav-add { flex: none; display: grid; place-items: center; padding: 0; }
+.wc-nav-count, .wc-nav-badge { flex: none; }
+.wc-nav-badge { margin-left: auto; }
+.wc-nav-status { flex: none; width: var(--wc-nav-status-size); height: var(--wc-nav-status-size); margin-left: auto; }
+.wc-nav-toggle[hidden], .wc-nav-children[hidden] { display: none; }
+/* The "+" shows on hover or focus; touch screens always show it. */
+.wc-nav-add { visibility: hidden; }
+.wc-nav-row:hover > .wc-nav-add, .wc-nav-row:focus-within > .wc-nav-add { visibility: visible; }
+@media (hover: none) { .wc-nav-add { visibility: visible; } }
+/* Sticky scroll: an open branch row stays under its open ancestors while its children scroll.
+   The app gives the row a background, or the children show through it. */
+.wc-nav-row[data-open="true"] { position: sticky; top: calc(var(--depth, 0) * var(--wc-nav-row-h)); z-index: 2; }
+/* Search: groups and branches with no match below them hide, so a match shows with its ancestors;
+   a match's own subtree (data-in-match) stays. */
+.wc-nav-group { display: contents; }
+.wc-nav-tree[data-searching] :is(.wc-nav-group, .wc-nav-branch):not(:has([data-match])):not([data-in-match] *),
+.wc-nav-tree[data-searching] .wc-nav-link:not([data-match]):not(.wc-nav-row > .wc-nav-link):not([data-in-match] *) { display: none; }
+
+/* Drawer */
+.wc-nav-drawer { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.wc-nav-drawer-head, .wc-nav-drawer-foot { flex: none; display: flex; align-items: center; gap: var(--wc-nav-gap); }
+.wc-nav-drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.wc-nav-drawer-search { display: flex; align-items: center; gap: var(--wc-nav-gap); }
+.wc-nav-drawer-search input { flex: 1; min-width: 0; }
+.wc-nav-drawer-trail, .wc-nav-drawer-trail > span { display: flex; flex-wrap: wrap; align-items: center; }
+.wc-nav-drawer-list { list-style: none; margin: 0; padding: 0; }
+.wc-nav-drawer-row { display: flex; align-items: stretch; }
+.wc-nav-drawer-main { flex: 1; min-width: 0; min-height: var(--wc-nav-drawer-row-h); display: flex; align-items: center; gap: var(--wc-nav-gap); text-align: left; }
+.wc-nav-drawer-drill { flex: none; width: var(--wc-nav-drawer-row-h); display: grid; place-items: center; }
+.wc-nav-drawer-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-nav-drawer-count { flex: none; }
+.wc-nav-drawer-back { width: 100%; min-height: var(--wc-nav-drawer-row-h); display: flex; align-items: center; gap: var(--wc-nav-gap); }
+.wc-nav-drawer-back strong { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Breadcrumb */
+.wc-nav-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; list-style: none; margin: 0; padding: 0; }
+.wc-nav-crumbs-menu [role="menu"] { display: grid; }
+
+/* Phone bar: back | title | end slot */
+.wc-nav-bar { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+.wc-nav-bar-back { grid-column: 1; justify-self: start; max-width: 100%; display: inline-flex; align-items: center; user-select: none; -webkit-touch-callout: none; }
+.wc-nav-bar-back span, .wc-nav-bar-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-nav-bar-title { grid-column: 2; margin: 0; }
+.wc-nav-bar[data-noback] .wc-nav-bar-title { grid-column: 1 / 3; justify-self: start; }
+.wc-nav-bar-end { grid-column: 3; justify-self: end; display: flex; }
+.wc-nav-bar-scrim { position: fixed; inset: 0; z-index: 1; }
+.wc-nav-bar-trail { position: absolute; top: 100%; left: 0; z-index: 2; }
+.wc-nav-bar-trail ol { list-style: none; margin: 0; padding: 0; }
+
+/* Section chips (desktop) and tabs (phone): one scrollable row */
+.wc-nav-chips, .wc-nav-tabs-strip { display: flex; gap: var(--wc-nav-gap); overflow-x: auto; scrollbar-width: none; }
+.wc-nav-chips > *, .wc-nav-tabs-strip > * { flex: none; display: inline-flex; align-items: center; gap: var(--wc-nav-gap); }
