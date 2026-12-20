@@ -1,0 +1,143 @@
+/* tokens.css: the --tf-* tokens nav.css reads, with Terrafy's default theme (deck-dark) as the starting values.
+   Override any of them in your own :root (or a scope) to theme the navigation. */
+
+/* spacing/grid4 */
+/* Spacing · grid4: grade de 4px (Command Deck). */
+:root {
+  --tf-space-0-5: 2px; --tf-space-1: 4px; --tf-space-1-5: 6px; --tf-space-2: 8px; --tf-space-2-5: 10px;
+  --tf-space-3: 12px; --tf-space-3-5: 14px; --tf-space-4: 16px; --tf-space-5: 20px; --tf-space-6: 24px;
+  --tf-space-8: 32px; --tf-space-10: 40px; --tf-space-12: 48px;
+  --tf-size-sidebar: 256px;
+  --tf-size-header: 56px;
+  --tf-size-content-max: 1152px;
+  --tf-size-tree-indent: 11px;
+  --tf-control-sm: 28px;
+  --tf-control-md: 32px;
+  --tf-control-lg: 44px; /* alvo de toque mobile */
+  --tf-size-status-dot: 6px;
+  --tf-size-brand-sm: 22px;
+  --tf-size-col-xs: 160px; --tf-size-col-sm: 220px; --tf-size-col-md: 280px; --tf-size-col-lg: 360px; --tf-size-col-xl: 480px; /* popovers, drawers, fixed columns */
+  --tf-size-pane: 600px; /* fixed-height list panes (Runs queue) */
+  --tf-size-brand-md: 24px;
+}
+
+/* shape/sharp */
+/* Shape · sharp: cantos vivos e plano (Command Deck). */
+:root {
+  --tf-radius-control: 0px; --tf-radius-container: 0px; --tf-radius-overlay: 0px; --tf-radius-pill: 0px;
+  --tf-shadow-sm: none; --tf-shadow-md: none; --tf-shadow-lg: none;
+}
+
+/* color/deck-dark */
+/* Color · deck-dark: Command Deck escuro (padrão). Containers e warning derivados: não estão no handover. */
+:root {
+  color-scheme: dark;
+  --tf-bg-canvas: #0B0C0E;
+  --tf-bg-surface: #121418;
+  --tf-bg-sidebar: #121418;
+  --tf-bg-subtle: #191C22;
+  --tf-bg-hover: #191C22;
+  --tf-bg-modal: #121418;
+  --tf-bg-modal-footer: #0B0C0E;
+  --tf-bg-log: #0B0C0E;
+  --tf-bg-input: #0B0C0E;
+  --tf-text-primary: #F3F4F6;
+  --tf-text-muted: #9BA1AE;
+  --tf-text-outline: #9BA1AE;
+  --tf-text-log: #F3F4F6;
+  --tf-text-on-accent: #FFFFFF;
+  --tf-border: #272B34;
+  --tf-accent: #1D64D8;
+  --tf-accent-hover: #2B72E6;
+  --tf-accent-container: #0F1E36;
+  --tf-signal: #22D3EE;
+  --tf-danger: #F87171;
+  --tf-on-danger: #FFFFFF;
+  --tf-danger-container: #2A1416;
+  --tf-on-danger-container: #F87171;
+  --tf-warning: #FBBF24;
+  --tf-on-warning: #FFFFFF;
+  --tf-warning-container: #2B2210;
+  --tf-on-warning-container: #FBBF24;
+  --tf-success: #34D399;
+  --tf-success-container: #0E2A21;
+  --tf-status-queued-fg: var(--tf-warning);
+  --tf-status-queued-bg: var(--tf-warning-container);
+  --tf-status-running-fg: #34D399;
+  --tf-status-running-bg: #0E2A21;
+  --tf-status-succeeded-fg: #34D399;
+  --tf-status-succeeded-bg: #0E2A21;
+  --tf-status-failed-fg: #F87171;
+  --tf-status-failed-bg: #2A1416;
+  --tf-status-cancelled-fg: #9BA1AE;
+  --tf-status-cancelled-bg: #191C22;
+  --tf-brand-a: #3B82F6;
+  --tf-brand-b: #22D3EE;
+  --tf-brand-c: #34D399;
+  --tf-scrim: rgb(0 0 0 / .5);
+}
+
+/* border/hairline */
+/* Border · hairline: linhas de 1px, barra ativa de 2px. As cores vêm do aspecto color. */
+:root {
+  --tf-border-width: 1px;
+  --tf-border-active-width: 2px;
+  --tf-focus-width: 1px;
+}
+
+/* type/deck */
+/* Type · deck: Syne / Space Grotesk / JetBrains Mono (Command Deck). */
+:root {
+  --tf-font-display: "Syne", sans-serif;
+  --tf-font-body: "Space Grotesk", system-ui, sans-serif;
+  --tf-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --tf-font-icon: "Material Symbols Outlined";
+  --tf-weight-regular: 400; --tf-weight-medium: 500; --tf-weight-semibold: 600; --tf-weight-bold: 700;
+  --tf-text-2xs: 10px; --tf-text-xs: 11px; --tf-text-sm: 12px; --tf-text-md: 13px; --tf-text-base: 14px;
+  --tf-text-lg: 16px; --tf-text-xl: 18px; --tf-text-2xl: 24px; --tf-text-3xl: 28px;
+  --tf-leading-tight: 1.25; --tf-leading-normal: 1.45;
+  --tf-leading-relaxed: 1.5; --tf-leading-loose: 1.625;
+  --tf-tracking-tight: -.025em; --tf-tracking-snug: -.02em; --tf-tracking-heading: -.015em; --tf-tracking-subtle: -.01em;
+  --tf-tracking-label-sm: .04em; --tf-tracking-label: .05em; --tf-tracking-wide: .06em; --tf-tracking-caps-sm: .08em;
+  --tf-tracking-caps: .1em;
+  --tf-icon-xs: 14px; --tf-icon-sm: 16px; --tf-icon-md: 18px; --tf-icon-lg: 24px;
+}
+
+/* semantic/roles */
+/* Semantic · papéis derivados dos aspectos (não é aspecto: vale para todo tema).
+   Telas e componentes usam estes papéis; os aspectos definem os valores crus.
+   Altura de controle (--tf-control-*) fica no aspecto spacing. */
+:root {
+  /* ritmo vertical */
+  --tf-page-gap: var(--tf-space-6);    /* entre blocos de topo da página */
+  --tf-section-gap: var(--tf-space-4); /* entre itens de uma seção */
+
+  /* papéis tipográficos: family / size / weight / leading / tracking */
+  --tf-type-page-title-family: var(--tf-font-display); --tf-type-page-title-size: var(--tf-text-2xl);
+  --tf-type-page-title-weight: var(--tf-weight-bold); --tf-type-page-title-leading: var(--tf-leading-tight);
+  --tf-type-page-title-tracking: var(--tf-tracking-tight);
+
+  --tf-type-section-title-family: var(--tf-font-display); --tf-type-section-title-size: var(--tf-text-lg);
+  --tf-type-section-title-weight: var(--tf-weight-semibold); --tf-type-section-title-leading: var(--tf-leading-tight);
+  --tf-type-section-title-tracking: var(--tf-tracking-heading);
+
+  --tf-type-body-family: var(--tf-font-body); --tf-type-body-size: var(--tf-text-base);
+  --tf-type-body-weight: var(--tf-weight-regular); --tf-type-body-leading: var(--tf-leading-normal);
+  --tf-type-body-tracking: 0;
+
+  --tf-type-label-family: var(--tf-font-body); --tf-type-label-size: var(--tf-text-md);
+  --tf-type-label-weight: var(--tf-weight-medium); --tf-type-label-leading: var(--tf-leading-tight);
+  --tf-type-label-tracking: 0;
+
+  --tf-type-caption-family: var(--tf-font-body); --tf-type-caption-size: var(--tf-text-sm);
+  --tf-type-caption-weight: var(--tf-weight-regular); --tf-type-caption-leading: var(--tf-leading-normal);
+  --tf-type-caption-tracking: 0;
+
+  --tf-type-mono-family: var(--tf-font-mono); --tf-type-mono-size: var(--tf-text-sm);
+  --tf-type-mono-weight: var(--tf-weight-regular); --tf-type-mono-leading: var(--tf-leading-normal);
+  --tf-type-mono-tracking: 0;
+
+  --tf-type-caps-family: var(--tf-font-body); --tf-type-caps-size: var(--tf-text-2xs);
+  --tf-type-caps-weight: var(--tf-weight-semibold); --tf-type-caps-leading: 1;
+  --tf-type-caps-tracking: var(--tf-tracking-caps);
+}

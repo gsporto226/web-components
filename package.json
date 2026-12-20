@@ -1,0 +1,42 @@
+{
+  "name": "@gsporto226/web-components",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Map-driven navigation for React: sidebar tree, mobile drill-down drawer, breadcrumbs and section chips from one typed map.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./nav.css": "./dist/nav/nav.css",
+    "./tokens.css": "./dist/nav/tokens.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node -e \"for (const f of ['nav.css','tokens.css']) require('fs').copyFileSync('src/nav/'+f,'dist/nav/'+f)\"",
+    "prepare": "npm run build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-aria-components": ">=1.5",
+    "react-router": ">=7"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.0.0",
+    "jsdom": "^30.1.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-aria-components": "1.23.0",
+    "react-router": "^7.1.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.7"
+  }
+}

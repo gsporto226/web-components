@@ -1,0 +1,194 @@
+/* nav.css: the look of NavTree, MobileDrawer, Trail/Breadcrumb, IosBar and the section chips, as Terrafy draws them.
+   Every value is a --tf-* token (tokens.css gives defaults). Class names are the components' markup contract.
+   Containers the app draws: the sidebar puts NavTree inside .nav; the phone drawer is .sidebar.mdrawer. */
+/* Sidebar tree (NavTree) */
+.nav { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--tf-space-0-5); padding: var(--tf-space-3) var(--tf-space-2-5); overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.nav-group { padding: var(--tf-space-4) var(--tf-space-2) var(--tf-space-1); color: var(--tf-text-muted); font: var(--tf-weight-regular) var(--tf-text-2xs)/var(--tf-leading-normal) var(--tf-font-mono); letter-spacing: var(--tf-tracking-caps); text-transform: uppercase; white-space: nowrap; }
+.nav-group:first-child { padding-top: var(--tf-space-2); }
+  display: flex; align-items: center; gap: var(--tf-space-2); min-height: var(--tf-control-lg); padding: 0 var(--tf-space-2); white-space: nowrap; font-size: var(--tf-text-md);
+  border-radius: 0; /* radius-0: full-bleed nav row */ color: var(--tf-text-muted); text-decoration: none; transition: background-color 100ms ease-out, color 100ms ease-out;
+}
+@media (min-width: 768px) {
+}
+/* Active item: ground, a left bar in signal, signal text (Command Deck). */
+/* Sidebar tree (issue 347): a disclosure toggle before branch links, children indented on a hairline;
+   the active leaf on the canvas with the signal bar (above). */
+.nav-badge { margin-left: auto; padding: 0 var(--tf-space-1-5); border-radius: var(--tf-radius-pill); border: var(--tf-border-width) solid var(--tf-border); background: var(--tf-bg-canvas); color: var(--tf-text-muted); font-family: var(--tf-font-mono); font-size: var(--tf-text-2xs); line-height: var(--tf-leading-normal); font-weight: var(--tf-weight-semibold); font-variant-numeric: tabular-nums; }
+/* VS Code-style tree: compact full-width rows indented by --depth, one guide line per open level,
+   the disclosure chevron as a suffix at the row's right end. */
+.tree { display: flex; flex-direction: column; gap: var(--tf-space-1); --indent: var(--tf-size-tree-indent); --tree-pad: var(--tf-space-2); }
+/* Sticky scroll: an open branch row stays at the top, under its open ancestors, while its children scroll. */
+.nav .tree-row[data-open="true"] { position: sticky; top: calc(var(--depth, 0) * var(--tf-control-sm)); z-index: 2; background: var(--tf-bg-sidebar); }
+.nav .tree-row[data-open="true"]:hover { background: linear-gradient(var(--tf-bg-hover), var(--tf-bg-hover)), var(--tf-bg-sidebar); }
+@media (max-width: 767px) { .nav .tree-row[data-open="true"] { top: calc(var(--depth, 0) * var(--tf-control-md)); } }
+.tree-dot { flex: none; width: var(--tf-size-status-dot); height: var(--tf-size-status-dot); margin-left: auto; border-radius: var(--tf-radius-pill); }
+.tree-dot[data-dot="failed"] { background: var(--tf-status-failed-fg); }
+.tree-dot[data-dot="running"] { background: var(--tf-status-running-fg); }
+.tree-dot[data-dot="queued"] { background: var(--tf-status-queued-fg); }
+.tree-dot[data-dot="drift"] { outline: var(--tf-border-active-width) solid var(--tf-status-queued-fg); outline-offset: calc(-1 * var(--tf-border-active-width)); }
+.nav-group { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; background: transparent; border-radius: var(--tf-radius-control); }
+.nav-group:hover { background: var(--tf-bg-hover); }
+.nav .tree a, .nav .tree .tree-leaf { gap: var(--tf-space-2); height: var(--tf-control-sm); min-height: var(--tf-control-sm); padding: 0 var(--tf-space-2) 0 calc(var(--depth, 0) * var(--indent) + var(--tree-pad)); border-radius: 0; /* radius-0: full-bleed nav row */ font-size: var(--tf-text-sm); }
+@media (max-width: 767px) { .nav .tree a, .nav .tree .tree-leaf { height: var(--tf-control-md); min-height: var(--tf-control-md); } }
+.tree a:focus-visible, .nav-group:focus-visible { outline: var(--tf-focus-width) solid var(--tf-signal); outline-offset: calc(-1 * var(--tf-border-width)); }
+.tree-row { display: flex; align-items: center; }
+.tree-row:hover { background: var(--tf-bg-hover); }
+.tree-row > a { flex: 1; min-width: 0; }
+.tree-row > a:hover { background: transparent; }
+/* The one indent rule is the padding above (--depth x --indent + --tree-pad); the active row stays full-bleed and
+   paints its signal bar into its background (no border), so being active never moves the content. */
+.nav .tree a.active, .nav .tree .tree-row:has(> a.active) { border-left: 0; background: linear-gradient(var(--tf-signal), var(--tf-signal)) no-repeat 0 0 / var(--tf-border-active-width) 100%, var(--tf-bg-canvas); }
+.nav .tree .tree-row > a.active { background: transparent; }
+.tree-row:has(+ .tree-children a.active) > a:not(.active) { color: var(--tf-text-primary); }
+.tree-toggle { flex: none; width: var(--tf-space-6); height: var(--tf-space-6); min-height: 0; margin-right: var(--tf-space-1); padding: 0; border: 0; background: transparent; color: var(--tf-text-outline); display: grid; place-items: center; }
+.tree-toggle[hidden], .tree-children[hidden] { display: none; }
+.tree-add { flex: none; width: var(--tf-space-6); height: var(--tf-space-6); min-height: 0; margin-right: var(--tf-space-1); padding: 0; border: 0; background: transparent; color: var(--tf-accent); visibility: hidden; }
+.tree-add:hover { color: var(--tf-accent-hover); background: var(--tf-accent-container); }
+.tree-row:hover > .tree-add, .tree-row:focus-within > .tree-add { visibility: visible; }
+@media (max-width: 767px) { .tree-add { visibility: visible; } }
+.tree-count { flex: none; margin-right: var(--tf-space-2); padding: 0 var(--tf-space-1-5); border: var(--tf-border-width) solid var(--tf-border); border-radius: var(--tf-radius-pill); font: var(--tf-weight-regular) var(--tf-text-2xs)/var(--tf-leading-normal) var(--tf-font-mono); color: var(--tf-text-muted); background: var(--tf-bg-canvas); }
+.tree-children { display: flex; flex-direction: column;
+  background: linear-gradient(var(--tf-border), var(--tf-border)) no-repeat calc((var(--depth) - 1) * var(--indent) + var(--tf-icon-sm)) 0 / var(--tf-border-width) 100%; }
+.nav .tree-leaf.mono { font-family: var(--tf-font-mono); font-size: var(--tf-text-sm); }
+.nav .tree-leaf span:last-of-type, .tree-row > a span:last-of-type { overflow: hidden; text-overflow: ellipsis; }
+
+/* Breadcrumb: "/" separators, sections in body text, slugs mono, the leaf medium weight */
+.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tf-space-1-5); margin: 0 0 var(--tf-space-2); padding: 0; list-style: none; font: var(--tf-weight-regular) var(--tf-text-md)/var(--tf-leading-normal) var(--tf-font-body); }
+.crumbs li + li::before { content: "/"; margin-right: var(--tf-space-1-5); color: var(--tf-text-outline); }
+.crumbs a { color: var(--tf-text-muted); text-decoration: none; transition: color 100ms ease-out; }
+.crumbs a:hover { color: var(--tf-text-primary); }
+.crumbs [aria-current] { color: var(--tf-text-primary); font-weight: var(--tf-weight-medium); }
+.crumbs .mono { font-family: var(--tf-font-mono); font-size: var(--tf-text-sm); }
+.crumbs-more { min-height: 0; height: auto; padding: 0 var(--tf-space-1); border: 0; border-radius: var(--tf-radius-control); background: none; color: var(--tf-text-muted); font-family: inherit; font-size: inherit; font-weight: inherit; line-height: inherit; cursor: pointer; }
+.crumbs-more:is([data-hovered], [data-focus-visible], [data-pressed]) { color: var(--tf-text-primary); background: var(--tf-bg-hover); }
+.crumbs-pop { z-index: 60; min-width: var(--tf-size-col-xs); padding: var(--tf-space-1); background: var(--tf-bg-surface); border: var(--tf-border-width) solid var(--tf-border); border-radius: var(--tf-radius-container); box-shadow: var(--tf-shadow-md); }
+.crumbs-pop [role="menu"] { display: grid; gap: var(--tf-space-0-5); outline: none; }
+.crumbs-pop [role="menuitem"] { display: block; padding: var(--tf-space-1-5) var(--tf-space-2); border-radius: var(--tf-radius-container); color: var(--tf-text-primary); text-decoration: none; outline: none; font: var(--tf-weight-regular) var(--tf-text-md)/var(--tf-leading-normal) var(--tf-font-body); cursor: pointer; }
+.crumbs-pop [role="menuitem"].mono { font-family: var(--tf-font-mono); font-size: var(--tf-text-sm); }
+.crumbs-pop [role="menuitem"]:is([data-hovered], [data-focused]) { background: var(--tf-bg-hover); }
+.crumbs-pop [role="menuitem"][data-disabled] { color: var(--tf-text-muted); cursor: default; background: none; }
+/* Project sections: a swipeable pill strip with edge fades on mobile; the sidebar tree on desktop */
+.subnav { display: flex; gap: var(--tf-space-2); overflow-x: auto; margin: 0 calc(-1 * var(--tf-space-4)) var(--tf-space-2); padding: var(--tf-space-1) var(--tf-space-4); scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, black var(--tf-space-4), black calc(100% - var(--tf-space-4)), transparent); }
+.subnav > :is(a, span) { display: inline-flex; align-items: center; gap: var(--tf-space-1-5); flex: none; padding: var(--tf-space-1-5) var(--tf-space-3); border: var(--tf-border-width) solid var(--tf-border);
+  border-radius: var(--tf-radius-pill); background: var(--tf-bg-surface); color: var(--tf-text-muted); text-decoration: none; font-size: var(--tf-text-md); }
+.subnav > :is(a, span)[aria-current] { background: var(--tf-accent-container); color: var(--tf-text-primary); border-color: transparent; font-weight: var(--tf-weight-medium); }
+@media (min-width: 768px) { .subnav { display: none; } }
+/* Project sections strip (design/stitch/project_*_mobile): 8-radius chips, 12 semibold labels, 15 icons */
+.subnav.chips { gap: var(--tf-space-1-5); }
+.subnav.chips > :is(a, span) { padding: var(--tf-space-1-5) var(--tf-space-2-5); border-radius: var(--tf-radius-container); font-size: var(--tf-text-sm); line-height: var(--tf-leading-tight); font-weight: var(--tf-weight-semibold); }
+.subnav.chips > :is(a, span) svg, .subnav.chips > :is(a, span) .icon { width: var(--tf-icon-sm); height: var(--tf-icon-sm); font-size: var(--tf-text-base); }
+.subnav.chips > :is(a, span)[aria-current] { color: var(--tf-accent); }
+
+/* Sidebar search: matches plus their ancestors; everything else hidden while a query is set. */
+.tree-search { display: flex; margin: 0 var(--tf-space-2) var(--tf-space-2); width: auto; flex: none; }
+.tree-search input { border: 0; box-shadow: none; outline: none; height: auto; min-height: 0; padding: 0; }
+.tree-search input::-webkit-search-cancel-button { display: none; }
+.tree mark { background: var(--tf-accent-container); color: var(--tf-accent); border-radius: var(--tf-radius-control); }
+.tree-group { display: contents; }
+.tree[data-q] :is(.tree-group, .tree-branch):not(:has([data-match])):not([data-in-match] *),
+.tree[data-q] a[data-row]:not([data-match]):not(.tree-row > a):not([data-in-match] *) { display: none; }
+
+/* Mobile drawer: drill-down navigation, 48 rows, org on top, profile at the foot. */
+.sidebar.mdrawer { width: min(88vw, var(--tf-size-col-lg)); padding: 0; gap: 0; background: var(--tf-bg-surface); animation: md-in 200ms ease-out; }
+@keyframes md-in { from { transform: translateX(-100%); } }
+.md { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.md-head { flex: none; display: flex; align-items: center; gap: var(--tf-space-2); padding: max(var(--tf-space-3), env(safe-area-inset-top)) var(--tf-space-2) var(--tf-space-3) var(--tf-space-3); border-bottom: var(--tf-border-width) solid var(--tf-border); }
+.md-org { flex: 1; min-width: 0; min-height: var(--tf-space-12); display: flex; align-items: center; gap: var(--tf-space-3); padding: var(--tf-space-1-5) var(--tf-space-2-5); border: var(--tf-border-width) solid var(--tf-border); border-radius: var(--tf-radius-overlay); background: var(--tf-bg-subtle); color: var(--tf-text-primary); text-align: left; font-weight: var(--tf-weight-semibold); }
+.md-org .org-avatar { width: var(--tf-control-md); height: var(--tf-control-md); border-radius: var(--tf-radius-container); font-size: var(--tf-text-base); }
+.md-org-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tf-text-base); }
+.md-org-name small, .md-user small { display: block; color: var(--tf-text-muted); font-size: var(--tf-text-sm); font-weight: var(--tf-weight-regular); }
+.md-close { flex: none; width: var(--tf-control-lg); height: var(--tf-control-lg); }
+.md-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--tf-space-3) var(--tf-space-3) var(--tf-space-4); overscroll-behavior: contain; }
+.md-search { margin-bottom: var(--tf-space-3); }
+.md-here { display: grid; gap: var(--tf-space-2); margin-bottom: var(--tf-space-4); padding: var(--tf-space-3); border: var(--tf-border-width) solid var(--tf-border); border-radius: var(--tf-radius-overlay); background: var(--tf-bg-subtle); }
+.md-here > small { color: var(--tf-text-muted); font-size: var(--tf-text-xs); font-weight: var(--tf-weight-semibold); letter-spacing: var(--tf-tracking-wide); text-transform: uppercase; }
+.md-trail { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tf-space-0-5); font-size: var(--tf-text-base); }
+.md-trail > span { display: inline-flex; align-items: center; gap: var(--tf-space-0-5); color: var(--tf-text-muted); }
+.md-trail a { color: var(--tf-text-primary); text-decoration: none; }
+.md-trail > span:last-child a, .md-trail > span:last-child > span { color: var(--tf-accent); font-weight: var(--tf-weight-semibold); }
+.md-chips { display: flex; gap: var(--tf-space-1-5); overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--tf-space-3)); padding: 0 var(--tf-space-3); }
+.md-chips a { flex: none; display: inline-flex; align-items: center; gap: var(--tf-space-1-5); height: var(--tf-control-md); padding: 0 var(--tf-space-3); border: var(--tf-border-width) solid var(--tf-border); border-radius: var(--tf-radius-pill); background: var(--tf-bg-surface); color: var(--tf-text-primary); text-decoration: none; font-size: var(--tf-text-md); }
+.md-chips a[aria-current] { border-color: var(--tf-accent); background: var(--tf-accent-container); color: var(--tf-accent); font-weight: var(--tf-weight-semibold); }
+.md-group + .md-group { margin-top: var(--tf-space-4); }
+.md-group h3 { margin: 0 0 var(--tf-space-1); padding: 0 var(--tf-space-3); color: var(--tf-text-outline); font-size: var(--tf-text-xs); line-height: var(--tf-leading-normal); font-weight: var(--tf-weight-semibold); letter-spacing: var(--tf-tracking-wide); text-transform: uppercase; }
+.md-list { list-style: none; margin: 0; padding: 0; animation: md-level 180ms ease-out; }
+@keyframes md-level { from { opacity: 0; transform: translateX(var(--tf-space-6)); } }
+.md-row { display: flex; align-items: stretch; border-radius: var(--tf-radius-overlay); }
+.md-row:has(a.active, [aria-current]) { background: var(--tf-accent-container); }
+.md-main { flex: 1; min-width: 0; min-height: var(--tf-space-12); height: auto; display: flex; align-items: center; gap: var(--tf-space-3-5); padding: 0 var(--tf-space-3); border: 0; border-radius: var(--tf-radius-overlay); background: none; color: var(--tf-text-primary); text-decoration: none; text-align: left; font-size: var(--tf-text-base); font-weight: var(--tf-weight-medium); }
+.md-main:active, .md-drill:active { background: var(--tf-bg-hover); }
+.md-main > svg:first-child { flex: none; color: var(--tf-text-muted); }
+.md-main > svg:last-child:not(:first-child) { flex: none; margin-left: auto; color: var(--tf-text-outline); }
+.md-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-label.mono { font-family: var(--tf-font-mono); font-size: var(--tf-text-base); }
+.md-row .tree-dot { margin-left: 0; }
+.md-count { flex: none; padding: 0 var(--tf-space-2); border-radius: var(--tf-radius-pill); background: var(--tf-bg-hover); color: var(--tf-text-muted); font-size: var(--tf-text-sm); line-height: var(--tf-leading-normal); }
+.md-drill { flex: none; width: var(--tf-space-12); min-height: var(--tf-space-12); height: auto; padding: 0; display: grid; place-items: center; border: 0; border-left: var(--tf-border-width) solid var(--tf-border); border-radius: 0; /* radius-0: segment inside a rounded row */ border-top-right-radius: var(--tf-radius-overlay); border-bottom-right-radius: var(--tf-radius-overlay); background: none; color: var(--tf-text-outline); }
+.md-row.accent .md-main { color: var(--tf-accent); }
+.md-row.accent .md-main > svg:first-child { color: var(--tf-accent); }
+.md-back { width: 100%; min-height: var(--tf-space-12); height: auto; display: flex; align-items: center; gap: var(--tf-space-1-5); margin-bottom: var(--tf-space-2); padding: 0 var(--tf-space-2); border: 0; border-bottom: var(--tf-border-width) solid var(--tf-border); border-radius: 0; /* radius-0: segment inside a rounded row */ background: none; color: var(--tf-accent); font-size: var(--tf-text-base); font-weight: var(--tf-weight-medium); }
+.md-back strong { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tf-text-primary); font-size: var(--tf-text-lg); }
+.md-foot { flex: none; display: flex; align-items: center; gap: var(--tf-space-2-5); padding: var(--tf-space-3) var(--tf-space-2) max(var(--tf-space-3), env(safe-area-inset-bottom)) var(--tf-space-4); border-top: var(--tf-border-width) solid var(--tf-border); }
+.md-foot .avatar { flex: none; width: var(--tf-control-md); height: var(--tf-control-md); }
+.md-user { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tf-text-base); font-weight: var(--tf-weight-semibold); }
+
+/* IosBar: phone navigation bar; back to the parent, a large title that shrinks into the bar on scroll. */
+.ios-bar { position: sticky; top: calc(-1 * var(--tf-space-4)); z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
+  /* Reads as the topbar's second line: same solid canvas, no border, tight height. */
+  height: var(--tf-control-md); margin: calc(-1 * var(--tf-space-4)) calc(-1 * var(--tf-space-4)) 0; padding: 0 var(--tf-space-2); background: var(--tf-bg-canvas); }
+.ios-back { grid-column: 1; justify-self: start; max-width: 100%; display: inline-flex; align-items: center; gap: 0; min-height: var(--tf-control-md); padding: 0 var(--tf-space-2) 0 0;
+  color: var(--tf-accent); text-decoration: none; font-size: var(--tf-text-base); -webkit-touch-callout: none; user-select: none; }
+.ios-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ios-mini { margin: 0; grid-column: 2; max-width: 50vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tf-text-lg); font-weight: var(--tf-weight-semibold); opacity: 0; transform: translateY(var(--tf-space-1-5)); transition: opacity 150ms, transform 150ms; }
+.ios-bar[data-small] .ios-mini { opacity: 1; transform: none; }
+.ios-end { grid-column: 3; justify-self: end; display: flex; }
+.ios-end .filter-label { display: none; }
+/* No back link (a section root): the title takes the back link's place at the start, nothing reserved for it. */
+.ios-bar[data-noback] .ios-mini, .topbar-nav .ios-bar[data-noback] .ios-mini { grid-column: 1 / 3; justify-self: start; padding-left: 0; }
+.ios-title { margin: var(--tf-space-1) 0 var(--tf-space-3); font-size: var(--tf-text-3xl); line-height: var(--tf-leading-tight); font-weight: var(--tf-weight-bold); letter-spacing: var(--tf-tracking-snug); overflow-wrap: anywhere; }
+.ios-title.mono, .ios-mini.mono { font-family: var(--tf-font-mono); letter-spacing: 0; }
+.ios-title.mono { font-size: var(--tf-text-3xl); }
+.ios-scrim { position: fixed; inset: 0; z-index: 1; }
+.ios-trail { position: absolute; top: var(--tf-space-10); left: var(--tf-space-2); z-index: 2; min-width: var(--tf-size-col-sm); max-width: calc(100vw - var(--tf-space-8)); padding: var(--tf-space-1-5); border: var(--tf-border-width) solid var(--tf-border); border-radius: var(--tf-radius-overlay);
+  background: var(--tf-bg-surface); box-shadow: var(--tf-shadow-md); }
+.ios-trail ol { list-style: none; margin: 0; padding: 0; }
+.ios-trail a, .ios-trail span { display: flex; align-items: center; min-height: var(--tf-control-lg); padding: 0 var(--tf-space-3); border-radius: var(--tf-radius-container); color: var(--tf-text-primary); text-decoration: none; font-size: var(--tf-text-base); }
+.ios-trail a:active { background: var(--tf-bg-hover); }
+.ios-trail .mono { font-family: var(--tf-font-mono); font-size: var(--tf-text-base); }
+
+/* Phone sections: a sticky bar under the IosBar holding the .tabs strip (the fade masks only the strip). */
+.ios-tabs { position: sticky; top: 0; z-index: 19; margin: 0 calc(-1 * var(--tf-space-4)) var(--tf-space-3); padding: var(--tf-space-2) var(--tf-space-4) 0;
+  background: color-mix(in srgb, var(--tf-bg-canvas) 85%, transparent); -webkit-backdrop-filter: blur(var(--tf-space-4)); backdrop-filter: blur(var(--tf-space-4)); }
+
+/* Desktop refinements */
+@media (min-width: 768px) {
+  .nav .tree-search-box { margin: calc(-1 * var(--tf-space-3)) calc(-1 * var(--tf-space-2-5)) calc(var(--tf-space-3) - var(--tf-space-0-5)); padding: var(--tf-space-3); border-bottom: var(--tf-border-width) solid var(--tf-border); }
+  .nav .tree-search { margin: 0; width: 100%; height: calc(var(--tf-control-sm) + 2 * var(--tf-border-width)); padding: 0 var(--tf-space-2-5); gap: var(--tf-space-2-5); background: var(--tf-bg-canvas); }
+  .nav .tree-search input::placeholder { color: var(--tf-text-muted); }
+  .nav .tree-search input { padding-left: var(--tf-space-3); } /* the reference: 12px before the placeholder */
+  .tree { gap: var(--tf-space-4); --tree-pad: var(--tf-space-2-5); }
+  .tree-group { display: flex; flex-direction: column; gap: var(--tf-space-0-5); }
+  .nav .nav-group { min-height: 0; height: auto; padding: var(--tf-space-1) var(--tf-space-2); line-height: var(--tf-space-4); justify-content: space-between; } /* the chevron at the row's right end (desktop_stack_releases) */
+  .nav .tree a { height: var(--tf-control-sm); min-height: var(--tf-control-sm); line-height: var(--tf-space-4); font-size: var(--tf-text-md); }
+  .nav .tree a.tree-leaf { font-size: var(--tf-text-sm); }
+  .nav .tree-children { gap: var(--tf-space-0-5); margin-top: var(--tf-space-0-5); background-position-x: calc((var(--depth) - 1) * var(--indent) + var(--tf-space-2-5)); }
+  /* an open (sticky) row paints its ground right of its ancestors' guide lines, so the guides run through it as in the reference */
+  .nav .tree-row[data-open="true"]:not(:has(> a.active)) { background: linear-gradient(var(--tf-bg-sidebar), var(--tf-bg-sidebar)) no-repeat calc(var(--depth, 0) * var(--indent)) 0 / 100% 100%; }
+  /* section anchors and a stack's sections: the reference's 24px sub-rows; an anchor marks the current one by colour only */
+  .nav .tree a.tree-leaf[href*="#"], .nav .tree-children .tree-children .tree-children .tree-children > a.tree-leaf,
+  .nav .tree-children .tree-children .tree-children .tree-children > .tree-branch > .tree-row > a.tree-leaf { height: var(--tf-space-6); min-height: var(--tf-space-6); }
+  /* a project's or stack's section anchors: the reference's gap-2 pl-2.5, regular weight (org anchors keep the rule above) */
+  .nav .tree-children .tree-children a.tree-leaf[href*="#"] { gap: var(--tf-space-2); font-weight: var(--tf-weight-regular); }
+  /* a stack's section anchors (one level deeper): the reference's 11px text, 13px glyphs */
+  .nav .tree-children .tree-children .tree-children .tree-children .tree-children > a.tree-leaf[href*="#"] { font-size: var(--tf-text-xs); }
+  .nav .tree-children .tree-children .tree-children .tree-children .tree-children > a.tree-leaf[href*="#"] .icon { width: var(--tf-text-md); height: var(--tf-text-md); --icon-size: var(--tf-text-md); }
+  .nav .tree a.tree-leaf[href*="#"] { gap: var(--tf-space-1-5); }
+  .nav .tree a.tree-leaf.active[href*="#"] { background: none; border-left: 0; }
+  .nav .tree-group > .tree-branch > .tree-children:has(> a.tree-leaf[href*="#"]) { margin-top: var(--tf-space-1); margin-bottom: var(--tf-space-1); } /* top-level section lists (org settings): the reference spaces them 4px; nested ones (project settings) are not */
+  .tree-count { margin: var(--tf-space-1-5) var(--tf-space-2) var(--tf-space-1-5) 0; padding: var(--tf-space-0-5) var(--tf-space-1-5); line-height: var(--tf-space-4); border-radius: var(--tf-radius-pill); }
+  .tree-toggle { width: var(--tf-icon-xs); height: var(--tf-icon-xs); margin-right: var(--tf-space-2); color: var(--tf-text-muted); }
+  .tree-row:has(> a.active) > .tree-toggle { color: var(--tf-signal); }
+  .tree-row { position: relative; }
+  .tree-add { position: absolute; right: var(--tf-space-1); background: var(--tf-bg-sidebar); }
+}
