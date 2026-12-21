@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+### Added
+- `AnchorLayout`: a página como as suas âncoras, com chips, scroll spy e `slot` para a linha de chips. Classes
+  `.wc-nav-anchors`, `.wc-nav-anchor*`; variável `--wc-nav-chips-h`.
+- `useSearchShortcut` e `useLinkTransitions`: os comportamentos do shell em volta da navegação.
+- Playground (`npm run play`) com um tema de exemplo completo (`playground/theme.css`).
+- `react-dom` passa a ser peer dependency (o `AnchorLayout` usa portal).
+
 ## 0.2.0
 
 ### Changed (breaking)

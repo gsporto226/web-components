@@ -1,0 +1,91 @@
+/* theme.css: an example theme over the nav contract (src/nav/README.md "Styling contract").
+   Everything visual lives here: colors, type, radius, borders, the sticky rows' background, motion.
+   Copy it as a starting point; nothing in it is required by the package. */
+:root {
+  --bg: #0f1115; --surface: #161a21; --hover: #1e232c; --border: #2a303b;
+  --text: #e6e8ec; --muted: #8b93a1; --accent: #7aa2ff; --accent-bg: #1d2a47; --danger: #ff6b6b;
+  --wc-nav-row-h: 30px; --wc-nav-indent: 14px;
+  color-scheme: dark; font: 14px/1.4 system-ui, sans-serif; color: var(--text); background: var(--bg);
+}
+body { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.icon { display: inline-grid; place-items: center; width: 16px; color: var(--muted); }
+
+/* App frame (the app's job, not the package's) */
+.shell { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 12px 8px; background: var(--surface); border-right: 1px solid var(--border); }
+.page { padding: 24px 32px; max-width: 760px; }
+.phone-bar, .phone-tabs { display: none; }
+@media (max-width: 767px) {
+  .shell { display: block; }
+  .sidebar { display: none; }
+  .phone-bar { display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 5; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .phone-bar .wc-nav-bar { flex: 1; }
+  .phone-tabs { display: block; position: sticky; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); }
+  .page { padding: 16px; }
+  .page > .wc-nav-crumbs, .page > .wc-nav-chips { display: none; }
+}
+
+/* Tree */
+.wc-nav-search { margin-bottom: 12px; padding: 0 10px; height: 32px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.wc-nav-search:focus-within { border-color: var(--accent); }
+.wc-nav-search input { border: 0; outline: none; background: none; color: var(--text); font: inherit; }
+.wc-nav-group-header { padding: 14px 8px 4px; color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.wc-nav-link { border-radius: 6px; color: var(--muted); }
+.wc-nav-link:hover, .wc-nav-row:hover { background: var(--hover); color: var(--text); }
+.wc-nav-link[aria-current] { background: var(--accent-bg); color: var(--text); box-shadow: inset 2px 0 var(--accent); }
+.wc-nav-link[aria-current] .icon { color: var(--accent); }
+.wc-nav-link[data-kind="item"] { font-family: ui-monospace, monospace; font-size: 13px; }
+.wc-nav-link:focus-visible, .wc-nav-group-header:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.wc-nav-row[data-open="true"] { background: var(--surface); }
+.wc-nav-children { background: linear-gradient(var(--border), var(--border)) no-repeat calc(var(--depth) * var(--wc-nav-indent)) 0 / 1px 100%; }
+.wc-nav-toggle, .wc-nav-add { width: 22px; height: 22px; border-radius: 4px; color: var(--muted); }
+.wc-nav-count, .wc-nav-badge { margin-right: 6px; padding: 0 6px; border: 1px solid var(--border); border-radius: 99px; color: var(--muted); font-size: 11px; }
+.wc-nav-status { border-radius: 50%; }
+.wc-nav-status[data-status="failed"] { background: var(--danger); }
+.wc-nav-tree mark { background: var(--accent-bg); color: var(--accent); }
+
+/* Breadcrumb, chips, phone bar and tabs */
+.wc-nav-crumbs ol { gap: 6px; color: var(--muted); font-size: 13px; }
+.wc-nav-crumbs li + li::before { content: "/"; margin-right: 6px; color: var(--border); }
+.wc-nav-crumbs [aria-current] { color: var(--text); }
+.wc-nav-crumbs-menu { padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.wc-nav-chips { margin: 12px 0; }
+.wc-nav-chips > *, .wc-nav-tabs-strip > * { padding: 4px 10px; border: 1px solid var(--border); border-radius: 99px; color: var(--muted); }
+.wc-nav-chips > [aria-current], .wc-nav-tabs-strip > [aria-current] { border-color: var(--accent); color: var(--accent); }
+.wc-nav-tabs-strip { padding: 8px 12px; }
+.wc-nav-bar-back { color: var(--accent); }
+.wc-nav-bar-title { font-weight: 600; }
+.wc-nav-bar-trail { padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+
+/* Drawer */
+.drawer-backdrop { position: fixed; inset: 0; z-index: 10; background: #0009; }
+.drawer { width: min(340px, 88vw); height: 100%; background: var(--surface); animation: drawer-in .18s ease-out; }
+@keyframes drawer-in { from { transform: translateX(-100%); } }
+.wc-nav-drawer-head, .wc-nav-drawer-foot { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.wc-nav-drawer-foot { border: 0; border-top: 1px solid var(--border); color: var(--muted); }
+.wc-nav-drawer-body { padding: 12px; }
+.wc-nav-drawer-search { margin-bottom: 12px; padding: 0 12px; height: 40px; border: 1px solid var(--border); border-radius: 10px; }
+.wc-nav-drawer-search input { border: 0; outline: none; background: none; color: var(--text); font: inherit; }
+.wc-nav-drawer-here { margin-bottom: 12px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; }
+.wc-nav-drawer-here small { color: var(--muted); }
+.wc-nav-drawer-group h3 { margin: 12px 8px 4px; color: var(--muted); font-size: 11px; text-transform: uppercase; }
+.wc-nav-drawer-main, .wc-nav-drawer-back { padding: 0 12px; border-radius: 10px; }
+.wc-nav-drawer-row:has([aria-current]) { background: var(--accent-bg); border-radius: 10px; }
+.wc-nav-drawer-row[data-kind="item"] .wc-nav-drawer-label { font-family: ui-monospace, monospace; }
+
+/* Anchors */
+.wc-nav-anchor { margin-top: 24px; }
+.wc-nav-anchor-heading { font-size: 16px; }
+.wc-nav-anchor-heading .icon { color: var(--accent); }
+.wc-nav-anchor-panel { margin-top: 8px; padding: 4px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+#anchor-danger .wc-nav-anchor-panel { border-color: var(--danger); }
+
+/* Page transition (useLinkTransitions marks <html data-vt>) */
+::view-transition-old(root) { animation: .15s ease-out both vt-out; }
+::view-transition-new(root) { animation: .15s ease-out both vt-in; }
+[data-vt="back"]::view-transition-new(root) { animation-name: vt-in-back; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateX(12px); } }
+@keyframes vt-in-back { from { opacity: 0; transform: translateX(-12px); } }

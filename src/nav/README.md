@@ -91,7 +91,20 @@ Os componentes não buscam dados. O app fornece:
 - **`IosBar`** + **`useBackCrumbs`**: barra de celular com "‹ pai" e título. Long press lista a trilha; swipe na
   borda volta.
 - **`SectionChips`** (desktop) / **`SectionTabs`** (celular): as abas irmãs de uma página com `chips`.
+- **`AnchorLayout`**: a página como as suas âncoras empilhadas, com a linha de chips no topo e scroll spy (a âncora
+  visível vai para o hash, e a sidebar marca). Props: `anchors`, `ctx`, `content` (uma entrada por âncora, tipada),
+  `actions?`, `variant` ("panel" | "plain"), `Icon`, `slot?` (id de um elemento para onde a linha de chips vai, por
+  exemplo um rodapé no celular) e `label?`.
 - **`visible(anchors, ctx)`**: o mesmo filtro que a sidebar usa, para a página renderizar só as seções visíveis.
+- **`useSearchShortcut(open, searchId?)`**: "/" (fora de um campo) e Ctrl/Cmd+K chamam `open` e focam a busca da árvore.
+- **`useLinkTransitions()`**: links internos navegam com View Transition e marcam `<html data-vt="fwd|back">` (o
+  `data-vt` do link, ou "fwd"); `data-replace` no link substitui a entrada do histórico.
+
+## Playground
+
+`npm run play` abre um app de exemplo com todas as superfícies, estilizado só por
+[`playground/theme.css`](../../playground/theme.css): um tema completo sobre o contrato, para copiar como ponto de partida.
+Abaixo de 768px aparecem o drawer, a IosBar e as abas.
 
 ## Contrato de estilo
 
@@ -124,6 +137,7 @@ Tudo o que não estiver nas tabelas abaixo não faz parte do contrato. Renomear 
 | Breadcrumb / Trail | `wc-nav-crumbs`, `wc-nav-crumbs-more`, `wc-nav-crumbs-menu` (popover do React Aria) |
 | IosBar | `wc-nav-bar`, `-back`, `-title`, `-end` (também `id="wc-nav-bar-end"`, um slot para portal), `-scrim`, `-trail` |
 | SectionChips / SectionTabs | `wc-nav-chips`; `wc-nav-tabs` > `wc-nav-tabs-strip` |
+| AnchorLayout | `wc-nav-anchors` > (`wc-nav-chips`) + `wc-nav-anchor` (`id="anchor-<id>"`) > `wc-nav-anchor-head` > `wc-nav-anchor-heading`; `wc-nav-anchor-panel` |
 
 ### Variáveis de layout
 
@@ -137,6 +151,7 @@ Defina no container ou no `:root`.
 | `--wc-nav-gap` | 8px | ícone → rótulo → sufixo |
 | `--wc-nav-status-size` | 8px | o ponto de status |
 | `--wc-nav-drawer-row-h` | 48px | linha do drawer (mínimo de toque com folga) |
+| `--wc-nav-chips-h` | medida | altura da linha de chips do AnchorLayout, escrita pelo componente em `.wc-nav-anchors` (0 quando em `slot`); o layout usa em `scroll-margin-top` |
 
 ### O que o app precisa desenhar
 

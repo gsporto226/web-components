@@ -74,3 +74,9 @@
 /* Section chips (desktop) and tabs (phone): one scrollable row */
 .wc-nav-chips, .wc-nav-tabs-strip { display: flex; gap: var(--wc-nav-gap); overflow-x: auto; scrollbar-width: none; }
 .wc-nav-chips > *, .wc-nav-tabs-strip > * { flex: none; display: inline-flex; align-items: center; gap: var(--wc-nav-gap); }
+
+/* Anchors: sections stacked; a section stops under the chip row (its measured height, --wc-nav-chips-h) */
+.wc-nav-anchors { display: flex; flex-direction: column; }
+.wc-nav-anchor { scroll-margin-top: var(--wc-nav-chips-h, 0px); }
+.wc-nav-anchor-head { display: flex; align-items: center; justify-content: space-between; gap: var(--wc-nav-gap, 8px); }
+.wc-nav-anchor-heading { display: flex; align-items: center; gap: var(--wc-nav-gap, 8px); margin: 0; }

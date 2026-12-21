@@ -4,7 +4,7 @@ Componentes React compartilhados entre os nossos apps. Cada componente entrega *
 estrutural**; **o app estiliza**. As regras estão em [AGENTS.md](AGENTS.md).
 
 ```sh
-npm install github:gsporto226/web-components#v0.2.0
+npm install github:gsporto226/web-components#v0.3.0
 ```
 
 ## Famílias
@@ -20,4 +20,5 @@ npm install
 npm run typecheck
 npm test
 npm run build
+npm run play   # playground com tema de exemplo (playground/theme.css)
 ```
